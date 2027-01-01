@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>C25K Hlaupaapp - 80s Synthwave</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d0221" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-deep: #090118;
+      --bg-mid: #1a0638;
+      --neon-pink: #ff2a85;
+      --neon-cyan: #00f0ff;
+      --neon-yellow: #ffe600;
+      --neon-purple: #b829ff;
+      --card-bg: rgba(18, 5, 40, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Fixed background layer */
+    #bgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #070112 0%, #160433 45%, #2a0845 68%, #0c021f 100%);
+    }
+
+    .retro-sun {
+      position: absolute;
+      left: 50%;
+      bottom: 24vh;
+      transform: translateX(-50%);
+      width: min(72vw, 320px);
+      height: min(72vw, 320px);
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #ffe600 0%, #ff7b00 45%, #ff1e7a 100%);
+      box-shadow: 0 0 80px rgba(255, 42, 133, 0.45);
+      opacity: 0.72;
+      -webkit-mask-image: linear-gradient(
+        180deg,
+        #000 0%, #000 48%,
+        transparent 48%, transparent 51%,
+        #000 51%, #000 60%,
+        transparent 60%, transparent 64%,
+        #000 64%, #000 72%,
+        transparent 72%, transparent 77%,
+        #000 77%, #000 84%,
+        transparent 84%, transparent 90%,
+        #000 90%, #000 100%
+      );
+      mask-image: linear-gradient(
+        180deg,
+        #000 0%, #000 48%,
+        transparent 48%, transparent 51%,
+        #000 51%, #000 60%,
+        transparent 60%, transparent 64%,
+        #000 64%, #000 72%,
+        transparent 72%, transparent 77%,
+        #000 77%, #000 84%,
+        transparent 84%, transparent 90%,
+        #000 90%, #000 100%
+      );
+    }
+
+    .synth-grid-wrap {
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      bottom: -8%;
+      height: 46vh;
+      perspective: 380px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 40%, #000 70%);
+      mask-image: linear-gradient(180deg, transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 40%, #000 70%);
+    }
+
+    .synth-grid {
+      position: absolute;
+      inset: -120px 0 0 0;
+      transform-origin: center top;
+      transform: rotateX(60deg) translate3d(0, 0, 0);
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 133, 0.65) 2.5px, transparent 2.5px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.6) 2.5px, transparent 2.5px);
+      background-size: 72px 72px;
+      will-change: transform;
+      backface-visibility: hidden;
+      animation: gridMove 3.2s linear infinite;
+    }
+
+    @keyframes gridMove {
+      from { transform: rotateX(60deg) translate3d(0, 0, 0); }
+      to   { transform: rotateX(60deg) translate3d(0, 72px, 0); }
+    }
+
+    /* Splash screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #050010 0%, #170333 55%, #2a0747 100%);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      cursor: pointer;
+    }
+
+    #splashScreen.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .splash-grid-wrap {
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      bottom: -8%;
+      height: 44vh;
+      perspective: 380px;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 40%, #000 70%);
+      mask-image: linear-gradient(180deg, transparent 0%, transparent 18%, rgba(0, 0, 0, 0.45) 40%, #000 70%);
+    }
+
+    .splash-grid {
+      position: absolute;
+      inset: -120px 0 0 0;
+      transform-origin: center top;
+      transform: rotateX(60deg) translate3d(0, 0, 0);
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 133, 0.7) 2.5px, transparent 2.5px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.65) 2.5px, transparent 2.5px);
+      background-size: 72px 72px;
+      animation: gridMove 2.2s linear infinite;
+    }
+
+    .neon-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(184, 41, 255, 0.08);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #ff2a85 0%, #b829ff 50%, #00f0ff 100%);
+      box-shadow: 0 0 24px rgba(255, 42, 133, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .phase-timer-text {
+      font-size: clamp(4.2rem, 19vw, 6.2rem);
+      line-height: 1.05;
+    }
+
+    .neon-text-pink { text-shadow: 0 0 18px rgba(255, 42, 133, 0.8), 0 0 36px rgba(255, 42, 133, 0.45); }
+    .neon-text-cyan { text-shadow: 0 0 18px rgba(0, 240, 255, 0.8), 0 0 36px rgba(0, 240, 255, 0.45); }
+    .neon-text-yellow { text-shadow: 0 0 18px rgba(255, 230, 0, 0.8), 0 0 36px rgba(255, 230, 0, 0.4); }
+
+    @keyframes pulseBanner {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .halfway-pulse {
+      animation: pulseBanner 0.9s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- 5.5s 80s Boot Splash Screen -->
+  <div id="splashScreen" title="Smelltu til að sleppa">
+    <div class="retro-sun" style="bottom: 28vh;"></div>
+    <div class="splash-grid-wrap"><div class="splash-grid"></div></div>
+    <div class="relative z-10 text-center px-6">
+      <div class="font-display font-black tracking-widest text-6xl sm:text-7xl bg-clip-text text-transparent bg-gradient-to-b from-cyan-200 via-fuchsia-400 to-pink-500 drop-shadow-[0_0_24px_rgba(255,42,133,0.75)]">
+        C25K
+      </div>
+      <div class="font-display text-xs tracking-[0.35em] text-cyan-300 mt-2 uppercase">
+        Synthwave Edition
+      </div>
+      <div class="w-56 h-2 rounded-full bg-white/10 border border-cyan-400/40 overflow-hidden mx-auto mt-8">
+        <div id="splashBar" class="h-full bg-gradient-to-r from-pink-500 via-yellow-300 to-cyan-400" style="width:0%; transition: width 5.3s linear;"></div>
+      </div>
+      <div class="text-xs text-white/60 mt-4 tracking-wider">Smelltu til að byrja strax</div>
+    </div>
+  </div>
+
+  <!-- Fixed Synthwave Background -->
+  <div id="bgLayer">
+    <div class="retro-sun"></div>
+    <div class="synth-grid-wrap">
+      <div id="synthGrid" class="synth-grid"></div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="appContainer" class="relative z-10 max-w-md mx-auto min-h-screen px-4 py-5 flex flex-col">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-pink-500 via-purple-600 to-cyan-400 flex items-center justify-center font-display font-black text-sm shadow-[0_0_16px_rgba(255,42,133,0.55)]">
+          5K
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-lg tracking-wider leading-tight">C25K</h1>
+          <p id="overallProgress" class="text-xs text-cyan-300 font-medium">0 / 27 æfingar búnar</p>
+        </div>
+      </div>
+      <button id="testBeepBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-yellow-400/60 text-yellow-200 bg-yellow-400/10 hover:bg-yellow-400/20 active:scale-95 transition">
+        Prófa merki
+      </button>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <main id="setupView" class="flex flex-col gap-4">
+      <!-- Week selector -->
+      <section class="neon-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-display text-xs tracking-widest text-cyan-300 uppercase">Veldu viku</span>
+          <span id="selectedWeekLabel" class="font-display text-xs font-bold text-yellow-300">Vika 1</span>
+        </div>
+        <div id="weekButtons" class="grid grid-cols-5 sm:grid-cols-9 gap-2"></div>
+      </section>
+
+      <!-- Day selector & Summary -->
+      <section class="neon-card rounded-2xl p-4">
+        <div class="font-display text-xs tracking-widest text-pink-400 uppercase mb-3">Æfingar í viku</div>
+        <div id="dayButtons" class="grid grid-cols-3 gap-2.5 mb-4"></div>
+
+        <div class="border-t border-white/10 pt-3 flex flex-col gap-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-white/75">Heildartími:</span>
+            <span id="summaryTotal" class="font-display font-bold text-white">--</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-white/75">Hlaupatími samtals:</span>
+            <span id="summaryRun" class="font-display font-bold text-cyan-300">--</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-white/75">Fjöldi lota:</span>
+            <span id="summaryIntervals" class="font-display font-bold text-yellow-300">--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Start & Reset Buttons -->
+      <button id="startWorkoutBtn" class="btn-primary w-full py-4 rounded-2xl font-display font-extrabold tracking-widest text-base uppercase text-white">
+        Byrja æfingu
+      </button>
+      <button id="resetProgressBtn" class="w-full py-3 rounded-xl text-xs font-semibold border border-white/20 bg-white/5 text-white/80 hover:bg-white/10 active:scale-98 transition">
+        Hreinsa framvindu
+      </button>
+    </main>
+
+    <!-- ACTIVE WORKOUT VIEW (4/5 screen height, bottom 1/5 open for grid) -->
+    <main id="workoutView" class="hidden flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <button id="backBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-pink-400/50 text-pink-200 bg-pink-500/10 active:scale-95 transition">
+          ← Hætta / Til baka
+        </button>
+        <div class="text-right">
+          <div id="workoutTitle" class="font-display text-xs font-bold tracking-wider text-cyan-300">VIKA 1 · DAGUR 1</div>
+          <div id="totalRemaining" class="text-[11px] text-white/75">Eftir af æfingu: --:--</div>
+        </div>
+      </div>
+
+      <!-- Phase Card (~4/5 screen height with controls) -->
+      <section id="phaseCard" class="neon-card rounded-3xl min-h-[50vh] py-12 px-6 flex flex-col items-center justify-center text-center relative overflow-hidden border-2 border-yellow-400/70">
+        <!-- 50% Halfway Banner -->
+        <div id="halfwayBanner" class="hidden absolute top-4 left-4 right-4 py-2 px-3 rounded-xl bg-gradient-to-r from-pink-600 via-purple-600 to-cyan-500 text-white font-display font-bold text-xs tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.6)] halfway-pulse">
+          ⚡ HÁLFNAÐ! 50% búið
+        </div>
+
+        <div id="phaseBadge" class="font-display font-extrabold text-xs tracking-[0.25em] uppercase px-4 py-1.5 rounded-full bg-yellow-400 text-slate-950 mb-5">
+          UPPHITUN
+        </div>
+
+        <div id="phaseTimer" class="font-display font-black tracking-wider text-white phase-timer-text neon-text-yellow">
+          05:00
+        </div>
+
+        <div id="nextPhaseInfo" class="text-sm text-white/80 mt-5 font-medium">
+          Næst: HLAUPA (01:00)
+        </div>
+      </section>
+
+      <!-- Progress Bar -->
+      <div class="w-full px-1">
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/15">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between text-[11px] font-display text-white/70 mt-1">
+          <span id="progressPct">0%</span>
+          <span>100%</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="grid grid-cols-3 gap-2.5 mt-1">
+        <button id="prevPhaseBtn" class="py-3.5 rounded-2xl border border-cyan-400/40 bg-slate-900/70 text-cyan-200 font-display font-bold text-xs tracking-wider active:scale-95 transition">
+          ◀ Fyrri
+        </button>
+        <button id="pauseResumeBtn" class="py-3.5 rounded-2xl bg-yellow-400 text-slate-950 font-display font-extrabold text-xs tracking-widest uppercase shadow-[0_0_20px_rgba(255,230,0,0.45)] active:scale-95 transition">
+          PÁSA
+        </button>
+        <button id="nextPhaseBtn" class="py-3.5 rounded-2xl border border-cyan-400/40 bg-slate-900/70 text-cyan-200 font-display font-bold text-xs tracking-wider active:scale-95 transition">
+          Næsta ▶
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Completion Modal -->
+  <div id="completeModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm items-center justify-center p-5">
+    <div class="neon-card rounded-3xl p-6 max-w-sm w-full text-center border-2 border-cyan-400">
+      <div class="text-4xl mb-3">🏆</div>
+      <h2 class="font-display font-black text-2xl text-cyan-300 mb-2">VEL GERT!</h2>
+      <p id="completeMessage" class="text-sm text-white/85 mb-6">Þú kláraðir æfinguna!</p>
+      <button id="closeCompleteBtn" class="btn-primary w-full py-3.5 rounded-2xl font-display font-bold text-sm tracking-widest uppercase">
+        Til baka í valmynd
+      </button>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm items-center justify-center p-5">
+    <div class="neon-card rounded-3xl p-6 max-w-sm w-full text-center border-2 border-pink-500">
+      <h2 class="font-display font-bold text-lg text-pink-400 mb-2">Hreinsa framvindu?</h2>
+      <p class="text-sm text-white/80 mb-5">Þetta eyðir öllum skráðum æfingum og byrjar upp á nýtt á Viku 1, Degi 1.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="cancelResetBtn" class="py-3 rounded-xl border border-white/25 bg-white/10 text-xs font-semibold">Hætta við</button>
+        <button id="confirmResetBtn" class="py-3 rounded-xl bg-pink-600 text-white text-xs font-bold">Já, hreinsa</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 9-Week C25K Plan (seconds) ---
+    const W = (s) => ({ type: 'walk', label: 'GANGA', dur: s });
+    const R = (s) => ({ type: 'run', label: 'HLAUPA', dur: s });
+    const WU = () => ({ type: 'warmup', label: 'UPPHITUN', dur: 300 });
+    const CD = () => ({ type: 'cooldown', label: 'NIÐURLAG', dur: 300 });
+
+    function repeat(arr, times) {
+      const out = [];
+      for (let i = 0; i < times; i++) out.push(...arr.map(x => ({ ...x })));
+      return out;
+    }
+
+    const C25K_PLAN = {
+      1: [
+        [WU(), ...repeat([R(60), W(90)], 8), CD()],
+        [WU(), ...repeat([R(60), W(90)], 8), CD()],
+        [WU(), ...repeat([R(60), W(90)], 8), CD()],
+      ],
+      2: [
+        [WU(), ...repeat([R(90), W(120)], 6), CD()],
+        [WU(), ...repeat([R(90), W(120)], 6), CD()],
+        [WU(), ...repeat([R(90), W(120)], 6), CD()],
+      ],
+      3: [
+        [WU(), R(90), W(90), R(180), W(180), R(90), W(90), R(180), W(180), CD()],
+        [WU(), R(90), W(90), R(180), W(180), R(90), W(90), R(180), W(180), CD()],
+        [WU(), R(90), W(90), R(180), W(180), R(90), W(90), R(180), W(180), CD()],
+      ],
+      4: [
+        [WU(), R(180), W(90), R(300), W(150), R(180), W(90), R(300), CD()],
+        [WU(), R(180), W(90), R(300), W(150), R(180), W(90), R(300), CD()],
+        [WU(), R(180), W(90), R(300), W(150), R(180), W(90), R(300), CD()],
+      ],
+      5: [
+        [WU(), R(300), W(180), R(300), W(180), R(300), CD()],
+        [WU(), R(480), W(300), R(480), CD()],
+        [WU(), R(1200), CD()],
+      ],
+      6: [
+        [WU(), R(300), W(180), R(480), W(180), R(300), CD()],
+        [WU(), R(600), W(180), R(600), CD()],
+        [WU(), R(1320), CD()],
+      ],
+      7: [
+        [WU(), R(1500), CD()],
+        [WU(), R(1500), CD()],
+        [WU(), R(1500), CD()],
+      ],
+      8: [
+        [WU(), R(1680), CD()],
+        [WU(), R(1680), CD()],
+        [WU(), R(1680), CD()],
+      ],
+      9: [
+        [WU(), R(1800), CD()],
+        [WU(), R(1800), CD()],
+        [WU(), R(1800), CD()],
+      ],
+    };
+
+    // --- State ---
+    const STORAGE_KEY = 'c25k_synthwave_progress_v1';
+    let completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let selectedWeek = 1;
+    let selectedDay = 1;
+    let activePhases = [];
+    let phaseIndex = 0;
+    let phaseRemaining = 0;
+    let isPaused = false;
+    let timerId = null;
+    let halfwayTriggered = false;
+    let halfwayTimeout = null;
+    let audioCtx = null;
+
+    // --- Elements ---
+    const splashScreen = document.getElementById('splashScreen');
+    const splashBar = document.getElementById('splashBar');
+    const synthGrid = document.getElementById('synthGrid');
+    const setupView = document.getElementById('setupView');
+    const workoutView = document.getElementById('workoutView');
+    const weekButtons = document.getElementById('weekButtons');
+    const dayButtons = document.getElementById('dayButtons');
+    const selectedWeekLabel = document.getElementById('selectedWeekLabel');
+    const overallProgress = document.getElementById('overallProgress');
+    const summaryTotal = document.getElementById('summaryTotal');
+    const summaryRun = document.getElementById('summaryRun');
+    const summaryIntervals = document.getElementById('summaryIntervals');
+    const phaseCard = document.getElementById('phaseCard');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const phaseTimer = document.getElementById('phaseTimer');
+    const nextPhaseInfo = document.getElementById('nextPhaseInfo');
+    const workoutTitle = document.getElementById('workoutTitle');
+    const totalRemainingEl = document.getElementById('totalRemaining');
+    const progressBar = document.getElementById('progressBar');
+    const progressPct = document.getElementById('progressPct');
+    const pauseResumeBtn = document.getElementById('pauseResumeBtn');
+    const halfwayBanner = document.getElementById('halfwayBanner');
+    const completeModal = document.getElementById('completeModal');
+    const completeMessage = document.getElementById('completeMessage');
+    const resetModal = document.getElementById('resetModal');
+
+    // --- Helpers ---
+    function fmt(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function workoutKey(w, d) {
+      return `w${w}d${d}`;
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+    }
+
+    function selectNextIncomplete() {
+      for (let w = 1; w <= 9; w++) {
+        for (let d = 1; d <= 3; d++) {
+          if (!completed[workoutKey(w, d)]) {
+            selectedWeek = w;
+            selectedDay = d;
+            return;
+          }
+        }
+      }
+      selectedWeek = 9;
+      selectedDay = 3;
+    }
+
+    // --- Web Audio Chiptune Beeps ---
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.14, delay = 0) {
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function playPhaseBeep(type) {
+      if (type === 'run') {
+        playTone(660, 0.12, 0);
+        playTone(880, 0.18, 0.14);
+        if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+      } else {
+        playTone(520, 0.12, 0);
+        playTone(390, 0.18, 0.14);
+        if (navigator.vibrate) navigator.vibrate([220]);
+      }
+    }
+
+    function playCountdownBeep() {
+      playTone(440, 0.09, 0);
+    }
+
+    function playHalfwayAlert() {
+      playTone(523.25, 0.13, 0);
+      playTone(659.25, 0.13, 0.15);
+      playTone(783.99, 0.22, 0.3);
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+
+      halfwayBanner.classList.remove('hidden');
+      if (halfwayTimeout) clearTimeout(halfwayTimeout);
+      halfwayTimeout = setTimeout(() => {
+        halfwayBanner.classList.add('hidden');
+      }, 5000);
+    }
+
+    function playCompleteBeep() {
+      playTone(523.25, 0.14, 0);
+      playTone(659.25, 0.14, 0.16);
+      playTone(783.99, 0.14, 0.32);
+      playTone(1046.5, 0.32, 0.48);
+      if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 400]);
+    }
+
+    // --- Smooth Grid Speed Control (Web Animations API) ---
+    function setGridSpeed(mode) {
+      const anims = synthGrid.getAnimations();
+      if (!anims || anims.length === 0) return;
+      const anim = anims[0];
+      if (mode === 'pause') {
+        anim.pause();
+        return;
+      }
+      if (anim.playState === 'paused') anim.play();
+      const targetRate = mode === 'run' ? 4.2 : 1.0;
+      if (typeof anim.updatePlaybackRate === 'function') {
+        anim.updatePlaybackRate(targetRate);
+      } else {
+        anim.playbackRate = targetRate;
+      }
+    }
+
+    // --- UI Rendering ---
+    function renderSetup() {
+      const doneCount = Object.keys(completed).length;
+      overallProgress.textContent = `${doneCount} / 27 æfingar búnar`;
+      selectedWeekLabel.textContent = `Vika ${selectedWeek}`;
+
+      weekButtons.innerHTML = '';
+      for (let w = 1; w <= 9; w++) {
+        const allDone = [1, 2, 3].every(d => completed[workoutKey(w, d)]);
+        const btn = document.createElement('button');
+        const active = w === selectedWeek;
+        btn.className = `h-9 rounded-full font-display font-bold text-xs transition active:scale-95 ${
+          active
+            ? 'bg-gradient-to-br from-cyan-400 to-purple-500 text-slate-950 shadow-[0_0_16px_rgba(0,240,255,0.65)]'
+            : allDone
+              ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200'
+              : 'bg-white/5 border border-white/15 text-white/80'
+        }`;
+        btn.textContent = w;
+        btn.onclick = () => {
+          selectedWeek = w;
+          renderSetup();
+        };
+        weekButtons.appendChild(btn);
+      }
+
+      dayButtons.innerHTML = '';
+      for (let d = 1; d <= 3; d++) {
+        const isDone = !!completed[workoutKey(selectedWeek, d)];
+        const active = d === selectedDay;
+        const btn = document.createElement('button');
+        btn.className = `py-3 rounded-2xl font-display font-bold text-xs transition active:scale-95 ${
+          active
+            ? 'border-2 border-pink-500 bg-pink-500/15 text-white shadow-[0_0_16px_rgba(255,42,133,0.45)]'
+            : isDone
+              ? 'border border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
+              : 'border border-white/15 bg-white/5 text-white/80'
+        }`;
+        btn.textContent = isDone ? `Dagur ${d} ✓` : `Dagur ${d}`;
+        btn.onclick = () => {
+          selectedDay = d;
+          renderSetup();
+        };
+        dayButtons.appendChild(btn);
+      }
+
+      const phases = C25K_PLAN[selectedWeek][selectedDay - 1];
+      const totalSec = phases.reduce((a, b) => a + b.dur, 0);
+      const runSec = phases.filter(p => p.type === 'run').reduce((a, b) => a + b.dur, 0);
+      summaryTotal.textContent = `${Math.round(totalSec / 60)} mín`;
+      summaryRun.textContent = `${Math.round(runSec / 60)} mín`;
+      summaryIntervals.textContent = phases.length;
+    }
+
+    function updatePhaseUI() {
+      const p = activePhases[phaseIndex];
+      const nextP = activePhases[phaseIndex + 1];
+      const totalDur = activePhases.reduce((a, b) => a + b.dur, 0);
+      const prevDur = activePhases.slice(0, phaseIndex).reduce((a, b) => a + b.dur, 0);
+      const elapsed = prevDur + (p.dur - phaseRemaining);
+      const remainingTotal = Math.max(0, totalDur - elapsed);
+      const pct = Math.min(100, Math.round((elapsed / totalDur) * 100));
+
+      workoutTitle.textContent = `VIKA ${selectedWeek} · DAGUR ${selectedDay}`;
+      totalRemainingEl.textContent = `Eftir af æfingu: ${fmt(remainingTotal)}`;
+      progressBar.style.width = `${pct}%`;
+      progressPct.textContent = `${pct}%`;
+
+      phaseBadge.textContent = p.label;
+      phaseTimer.textContent = fmt(phaseRemaining);
+      nextPhaseInfo.textContent = nextP ? `Næst: ${nextP.label} (${fmt(nextP.dur)})` : 'Síðasta lotan!';
+
+      // Theme per phase
+      phaseCard.className = 'neon-card rounded-3xl min-h-[50vh] py-12 px-6 flex flex-col items-center justify-center text-center relative overflow-hidden border-2';
+      phaseTimer.className = 'font-display font-black tracking-wider text-white phase-timer-text';
+
+      if (p.type === 'run') {
+        phaseCard.classList.add('border-pink-500');
+        phaseBadge.className = 'font-display font-extrabold text-xs tracking-[0.25em] uppercase px-4 py-1.5 rounded-full bg-pink-500 text-white mb-5';
+        phaseTimer.classList.add('neon-text-pink');
+        setGridSpeed(isPaused ? 'pause' : 'run');
+      } else if (p.type === 'walk') {
+        phaseCard.classList.add('border-cyan-400');
+        phaseBadge.className = 'font-display font-extrabold text-xs tracking-[0.25em] uppercase px-4 py-1.5 rounded-full bg-cyan-400 text-slate-950 mb-5';
+        phaseTimer.classList.add('neon-text-cyan');
+        setGridSpeed(isPaused ? 'pause' : 'walk');
+      } else {
+        phaseCard.classList.add('border-yellow-400');
+        phaseBadge.className = 'font-display font-extrabold text-xs tracking-[0.25em] uppercase px-4 py-1.5 rounded-full bg-yellow-400 text-slate-950 mb-5';
+        phaseTimer.classList.add('neon-text-yellow');
+        setGridSpeed(isPaused ? 'pause' : 'walk');
+      }
+
+      // Check 50% halfway marker
+      if (elapsed >= totalDur / 2 && !halfwayTriggered) {
+        halfwayTriggered = true;
+        playHalfwayAlert();
+      } else if (elapsed < totalDur / 2 && halfwayTriggered) {
+        halfwayTriggered = false;
+        halfwayBanner.classList.add('hidden');
+      }
+    }
+
+    function startWorkout() {
+      ensureAudio();
+      activePhases = C25K_PLAN[selectedWeek][selectedDay - 1].map(x => ({ ...x }));
+      phaseIndex = 0;
+      phaseRemaining = activePhases[0].dur;
+      isPaused = false;
+      halfwayTriggered = false;
+      halfwayBanner.classList.add('hidden');
+      pauseResumeBtn.textContent = 'PÁSA';
+
+      setupView.classList.add('hidden');
+      workoutView.classList.remove('hidden');
+      workoutView.classList.add('flex');
+
+      updatePhaseUI();
+      playPhaseBeep(activePhases[0].type);
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(tick, 1000);
+    }
+
+    function tick() {
+      if (isPaused) return;
+      phaseRemaining--;
+
+      if (phaseRemaining > 0 && phaseRemaining <= 3) {
+        playCountdownBeep();
+      }
+
+      if (phaseRemaining <= 0) {
+        if (phaseIndex < activePhases.length - 1) {
+          phaseIndex++;
+          phaseRemaining = activePhases[phaseIndex].dur;
+          playPhaseBeep(activePhases[phaseIndex].type);
+        } else {
+          finishWorkout();
+          return;
+        }
+      }
+      updatePhaseUI();
+    }
+
+    function finishWorkout() {
+      clearInterval(timerId);
+      timerId = null;
+      const finishedWeek = selectedWeek;
+      const finishedDay = selectedDay;
+      completed[workoutKey(finishedWeek, finishedDay)] = true;
+      saveProgress();
+      playCompleteBeep();
+      setGridSpeed('walk');
+
+      completeMessage.textContent = `Þú kláraðir Viku ${finishedWeek}, Dag ${finishedDay}!`;
+      completeModal.classList.remove('hidden');
+      completeModal.classList.add('flex');
+    }
+
+    function exitWorkout() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      halfwayBanner.classList.add('hidden');
+      workoutView.classList.add('hidden');
+      workoutView.classList.remove('flex');
+      setupView.classList.remove('hidden');
+      setGridSpeed('walk');
+      selectNextIncomplete();
+      renderSetup();
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('testBeepBtn').addEventListener('click', () => {
+      playPhaseBeep('run');
+    });
+
+    document.getElementById('startWorkoutBtn').addEventListener('click', startWorkout);
+    document.getElementById('backBtn').addEventListener('click', exitWorkout);
+
+    pauseResumeBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseResumeBtn.textContent = isPaused ? 'ÁFRAM' : 'PÁSA';
+      updatePhaseUI();
+    });
+
+    document.getElementById('prevPhaseBtn').addEventListener('click', () => {
+      if (phaseIndex > 0) {
+        phaseIndex--;
+      }
+      phaseRemaining = activePhases[phaseIndex].dur;
+      updatePhaseUI();
+    });
+
+    document.getElementById('nextPhaseBtn').addEventListener('click', () => {
+      if (phaseIndex < activePhases.length - 1) {
+        phaseIndex++;
+        phaseRemaining = activePhases[phaseIndex].dur;
+        updatePhaseUI();
+        playPhaseBeep(activePhases[phaseIndex].type);
+      } else {
+        finishWorkout();
+      }
+    });
+
+    document.getElementById('closeCompleteBtn').addEventListener('click', () => {
+      completeModal.classList.add('hidden');
+      completeModal.classList.remove('flex');
+      exitWorkout();
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      completed = {};
+      saveProgress();
+      selectedWeek = 1;
+      selectedDay = 1;
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderSetup();
+    });
+
+    // --- Boot Splash (5.5s) ---
+    let splashHidden = false;
+    function hideSplash() {
+      if (splashHidden) return;
+      splashHidden = true;
+      splashScreen.classList.add('hide');
+      setTimeout(() => {
+        splashScreen.style.display = 'none';
+      }, 650);
+    }
+
+    splashScreen.addEventListener('click', hideSplash);
+    requestAnimationFrame(() => {
+      splashBar.style.width = '100%';
+    });
+    setTimeout(hideSplash, 5500);
+
+    // Init
+    selectNextIncomplete();
+    renderSetup();
+  </script>
+</body>
+</html>
