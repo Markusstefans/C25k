@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -59,12 +59,12 @@
       bottom: 24vh;
       transform: translateX(-50%);
       -webkit-transform: translateX(-50%);
-      width: min(72vw, 320px);
-      height: min(72vw, 320px);
+      width: min(78vw, 340px);
+      height: min(78vw, 340px);
       border-radius: 9999px;
       background: linear-gradient(180deg, #ffe600 0%, #ff7b00 45%, #ff1e7a 100%);
       box-shadow: 0 0 80px rgba(255, 42, 133, 0.45);
-      opacity: 0.78;
+      opacity: 0.82;
       overflow: hidden;
     }
 
@@ -107,12 +107,38 @@
       pointer-events: none;
     }
 
+    .splash-chrome-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      font-size: clamp(3.6rem, 17vw, 5.2rem);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #00f0ff 0%, #9bffff 38%, #ff2a85 52%, #ffe600 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.35)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .splash-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: #fff;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
     .splash-bar-fill {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #ec4899 0%, #fde047 50%, #22d3ee 100%);
-      transition: width 5.3s linear;
-      -webkit-transition: width 5.3s linear;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #00f0ff 0%, #ff2a85 52%, #ffe600 100%);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+      transition: width 0.12s linear;
     }
 
     .neon-card {
@@ -151,26 +177,57 @@
   </style>
 </head>
 <body>
-  <!-- 5.5s 80s Boot Splash Screen -->
-  <div id="splashScreen" title="Smelltu til að sleppa">
-    <div class="retro-sun" style="bottom: 28vh;">
-      <div class="sun-stripe" style="top: 48%; height: 3%; background: #1d0438;"></div>
-      <div class="sun-stripe" style="top: 60%; height: 4%; background: #1f043b;"></div>
-      <div class="sun-stripe" style="top: 72%; height: 5%; background: #22053f;"></div>
-      <div class="sun-stripe" style="top: 84%; height: 6%; background: #260643;"></div>
+  <!-- 5.5s 80s Boot Splash Screen (Turbo Edition style) -->
+  <div id="splashScreen" title="Ýttu hvar sem er til að sleppa">
+    <!-- Stars -->
+    <div class="splash-star" style="top: 16%; left: 18%;"></div>
+    <div class="splash-star" style="top: 12%; left: 74%; background: #ffe600;"></div>
+    <div class="splash-star" style="top: 25%; left: 86%; width: 2px; height: 2px;"></div>
+    <div class="splash-star" style="top: 31%; left: 11%; width: 2px; height: 2px;"></div>
+    <div class="splash-star" style="top: 20%; left: 53%; width: 2px; height: 2px;"></div>
+    <div class="splash-star" style="top: 34%; left: 66%; background: #00f0ff; width: 2px; height: 2px;"></div>
+
+    <!-- Top VHS HUD -->
+    <div class="absolute top-6 left-6 right-6 flex items-center justify-between font-display text-[11px] tracking-[0.2em] z-20 pointer-events-none">
+      <span class="text-white/40">PLAY ▶</span>
+      <span class="text-white/90 font-bold">CH-05K // STEREO</span>
     </div>
+
+    <!-- Retro Sun -->
+    <div class="retro-sun" style="bottom: 29vh;">
+      <div class="sun-stripe" style="top: 52%; height: 3%; background: #1c0438;"></div>
+      <div class="sun-stripe" style="top: 63%; height: 4%; background: #1e043b;"></div>
+      <div class="sun-stripe" style="top: 74%; height: 5%; background: #22053f;"></div>
+      <div class="sun-stripe" style="top: 85%; height: 6%; background: #260643;"></div>
+    </div>
+
     <canvas id="splashGridCanvas"></canvas>
-    <div class="relative z-10 text-center px-6">
-      <div class="font-display font-black tracking-widest text-6xl sm:text-7xl bg-clip-text text-transparent bg-gradient-to-b from-cyan-200 via-fuchsia-400 to-pink-500 drop-shadow-[0_0_24px_rgba(255,42,133,0.75)]">
+
+    <!-- Center Chrome Logo -->
+    <div class="relative z-10 text-center px-6" style="margin-top: -12vh;">
+      <div class="font-display text-[11px] tracking-[0.4em] text-slate-950/60 font-bold mb-1 uppercase">
+        COUCH TO 5K
+      </div>
+      <div class="splash-chrome-title">
         C25K
       </div>
-      <div class="font-display text-xs tracking-[0.35em] text-cyan-300 mt-2 uppercase">
-        Synthwave Edition
+      <div class="font-display text-[11px] font-bold tracking-[0.32em] text-cyan-300 mt-3 uppercase drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]">
+        TURBO EDITION · 1987
       </div>
-      <div class="w-56 h-2 rounded-full bg-white/10 border border-cyan-400/40 overflow-hidden mx-auto mt-8">
+    </div>
+
+    <!-- Bottom Loading Bar with Status & Percentage -->
+    <div class="absolute bottom-14 left-6 right-6 max-w-md mx-auto z-20">
+      <div class="flex items-center justify-between font-display text-[11px] font-bold tracking-[0.16em] mb-2">
+        <span id="splashStatus" class="text-cyan-300">RÆSIR KERFI...</span>
+        <span id="splashPct" class="text-yellow-300">0%</span>
+      </div>
+      <div class="w-full h-3.5 rounded-full bg-slate-950/65 border border-cyan-400/50 p-0.5 overflow-hidden shadow-[0_0_16px_rgba(0,240,255,0.2)]">
         <div id="splashBar" class="splash-bar-fill"></div>
       </div>
-      <div class="text-xs text-white/60 mt-4 tracking-wider">Smelltu til að byrja strax</div>
+      <div class="text-center text-xs text-white/75 mt-4 tracking-wide">
+        Ýttu hvar sem er til að sleppa
+      </div>
     </div>
   </div>
 
@@ -397,6 +454,8 @@
     // --- Elements ---
     const splashScreen = document.getElementById('splashScreen');
     const splashBar = document.getElementById('splashBar');
+    const splashStatus = document.getElementById('splashStatus');
+    const splashPct = document.getElementById('splashPct');
     const gridCanvas = document.getElementById('gridCanvas');
     const splashGridCanvas = document.getElementById('splashGridCanvas');
     const setupView = document.getElementById('setupView');
@@ -422,9 +481,9 @@
     const completeMessage = document.getElementById('completeMessage');
     const resetModal = document.getElementById('resetModal');
 
-    // --- Canvas 3D Synthwave Grid (100% compatible, zero CSS 3D bugs, zero moire) ---
+    // --- Canvas 3D Synthwave Grid ---
     let gridOffset = 0;
-    let gridSpeed = 0.85; // walk/idle
+    let gridSpeed = 0.85;
     let lastFrameTime = performance.now();
     let splashHidden = false;
 
@@ -470,15 +529,12 @@
         ctx.stroke();
       }
 
-      // Horizontal perspective lines (cyan) with exponential spacing for smooth 3D depth
+      // Horizontal perspective lines (cyan)
       const numHoriz = 12;
       for (let i = 0; i < numHoriz; i++) {
-        let t = ((i + offset) % numHoriz) / numHoriz; // 0..1
-        // Perspective curve (t^2.6 gives authentic 3D speed-up toward bottom)
+        let t = ((i + offset) % numHoriz) / numHoriz;
         const p = Math.pow(t, 2.6);
         const y = horizonY + p * gridH;
-
-        // Fade out completely near horizon to prevent any flicker/moire
         const alpha = Math.max(0, Math.min(0.9, (p - 0.04) * 1.15));
         if (alpha <= 0.02) continue;
 
@@ -490,7 +546,7 @@
         ctx.stroke();
       }
 
-      // Subtle horizon glow line
+      // Horizon glow line
       const hGrad = ctx.createLinearGradient(0, horizonY, w, horizonY);
       hGrad.addColorStop(0, 'rgba(255, 42, 133, 0)');
       hGrad.addColorStop(0.5, 'rgba(255, 42, 133, 0.65)');
@@ -847,10 +903,15 @@
       renderSetup();
     });
 
-    // --- Boot Splash (5.5s) ---
+    // --- Boot Splash (5.5s with live percentage & status text) ---
+    let splashProgressTimer = null;
+    const splashDuration = 5500;
+    const splashStart = performance.now();
+
     function hideSplash() {
       if (splashHidden) return;
       splashHidden = true;
+      if (splashProgressTimer) clearInterval(splashProgressTimer);
       splashScreen.classList.add('hide');
       setTimeout(() => {
         splashScreen.style.display = 'none';
@@ -858,15 +919,31 @@
     }
 
     splashScreen.addEventListener('click', hideSplash);
-    setTimeout(() => {
-      if (splashBar) splashBar.style.width = '100%';
-    }, 80);
-    setTimeout(hideSplash, 5500);
+
+    splashProgressTimer = setInterval(() => {
+      const elapsed = performance.now() - splashStart;
+      const pct = Math.min(100, Math.round((elapsed / splashDuration) * 100));
+      if (splashBar) splashBar.style.width = pct + '%';
+      if (splashPct) splashPct.textContent = pct + '%';
+
+      if (splashStatus) {
+        if (pct < 28) splashStatus.textContent = 'RÆSIR KERFI...';
+        else if (pct < 62) splashStatus.textContent = 'STILLIR NEON-GRIND...';
+        else if (pct < 90) splashStatus.textContent = 'HLEÐUR ÆFINGAÁÆTLUN...';
+        else splashStatus.textContent = 'TILBÚIÐ!';
+      }
+
+      if (pct >= 100) {
+        hideSplash();
+      }
+    }, 60);
+
+    // Register Service Worker for PWA install
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     // Init
-    if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
     selectNextIncomplete();
     renderSetup();
   </script>
