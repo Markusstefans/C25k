@@ -864,6 +864,9 @@
     setTimeout(hideSplash, 5500);
 
     // Init
+    if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
     selectNextIncomplete();
     renderSetup();
   </script>
