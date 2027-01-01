@@ -68,7 +68,6 @@
       overflow: hidden;
     }
 
-    /* Sun stripes using overlay divs instead of mask-image for 100% browser support */
     .sun-stripe {
       position: absolute;
       left: 0;
@@ -76,59 +75,14 @@
       background: #1c053a;
     }
 
-    /* 3D grid without mask-image (uses gradient fade overlay instead) */
-    .synth-grid-wrap {
+    #gridCanvas, #splashGridCanvas {
       position: absolute;
-      left: -30%;
-      right: -30%;
-      bottom: -8%;
-      height: 46vh;
-      perspective: 380px;
-      -webkit-perspective: 380px;
-      overflow: hidden;
-    }
-
-    .synth-grid {
-      position: absolute;
-      top: -120px;
       left: 0;
-      right: 0;
       bottom: 0;
-      transform-origin: center top;
-      -webkit-transform-origin: center top;
-      transform: rotateX(60deg) translate3d(0, 0, 0);
-      -webkit-transform: rotateX(60deg) translate3d(0, 0, 0);
-      background-image:
-        linear-gradient(to right, rgba(255, 42, 133, 0.68) 2.5px, transparent 2.5px),
-        linear-gradient(to bottom, rgba(0, 240, 255, 0.62) 2.5px, transparent 2.5px);
-      background-size: 72px 72px;
-      will-change: transform;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      animation: gridMove 3.2s linear infinite;
-      -webkit-animation: gridMove 3.2s linear infinite;
-    }
-
-    /* Soft horizon fade overlay to prevent moire without breaking 3D rendering */
-    .grid-horizon-fade {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 55%;
+      width: 100%;
+      height: 44vh;
+      display: block;
       pointer-events: none;
-      background: linear-gradient(180deg, #160433 0%, rgba(22, 4, 51, 0.85) 35%, rgba(22, 4, 51, 0) 100%);
-      z-index: 2;
-    }
-
-    @keyframes gridMove {
-      from { transform: rotateX(60deg) translate3d(0, 0, 0); }
-      to   { transform: rotateX(60deg) translate3d(0, 72px, 0); }
-    }
-
-    @-webkit-keyframes gridMove {
-      from { -webkit-transform: rotateX(60deg) translate3d(0, 0, 0); }
-      to   { -webkit-transform: rotateX(60deg) translate3d(0, 72px, 0); }
     }
 
     /* Splash screen */
@@ -153,36 +107,6 @@
       pointer-events: none;
     }
 
-    .splash-grid-wrap {
-      position: absolute;
-      left: -30%;
-      right: -30%;
-      bottom: -8%;
-      height: 44vh;
-      perspective: 380px;
-      -webkit-perspective: 380px;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .splash-grid {
-      position: absolute;
-      top: -120px;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      transform-origin: center top;
-      -webkit-transform-origin: center top;
-      transform: rotateX(60deg) translate3d(0, 0, 0);
-      -webkit-transform: rotateX(60deg) translate3d(0, 0, 0);
-      background-image:
-        linear-gradient(to right, rgba(255, 42, 133, 0.72) 2.5px, transparent 2.5px),
-        linear-gradient(to bottom, rgba(0, 240, 255, 0.68) 2.5px, transparent 2.5px);
-      background-size: 72px 72px;
-      animation: gridMove 2.2s linear infinite;
-      -webkit-animation: gridMove 2.2s linear infinite;
-    }
-
     .splash-bar-fill {
       width: 0%;
       height: 100%;
@@ -197,10 +121,6 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(0, 240, 255, 0.25);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(184, 41, 255, 0.08);
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
     }
 
     .btn-primary {
@@ -239,10 +159,7 @@
       <div class="sun-stripe" style="top: 72%; height: 5%; background: #22053f;"></div>
       <div class="sun-stripe" style="top: 84%; height: 6%; background: #260643;"></div>
     </div>
-    <div class="splash-grid-wrap">
-      <div class="splash-grid"></div>
-      <div class="grid-horizon-fade" style="background: linear-gradient(180deg, #170333 0%, rgba(23, 3, 51, 0.88) 35%, rgba(23, 3, 51, 0) 100%);"></div>
-    </div>
+    <canvas id="splashGridCanvas"></canvas>
     <div class="relative z-10 text-center px-6">
       <div class="font-display font-black tracking-widest text-6xl sm:text-7xl bg-clip-text text-transparent bg-gradient-to-b from-cyan-200 via-fuchsia-400 to-pink-500 drop-shadow-[0_0_24px_rgba(255,42,133,0.75)]">
         C25K
@@ -265,10 +182,7 @@
       <div class="sun-stripe" style="top: 72%; height: 5%; background: #220640;"></div>
       <div class="sun-stripe" style="top: 84%; height: 6%; background: #270744;"></div>
     </div>
-    <div class="synth-grid-wrap">
-      <div id="synthGrid" class="synth-grid"></div>
-      <div class="grid-horizon-fade"></div>
-    </div>
+    <canvas id="gridCanvas"></canvas>
   </div>
 
   <!-- Main App Container -->
@@ -291,7 +205,6 @@
 
     <!-- SETUP VIEW -->
     <main id="setupView" class="flex flex-col gap-4">
-      <!-- Week selector -->
       <section class="neon-card rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <span class="font-display text-xs tracking-widest text-cyan-300 uppercase">Veldu viku</span>
@@ -300,7 +213,6 @@
         <div id="weekButtons" class="grid grid-cols-5 sm:grid-cols-9 gap-2"></div>
       </section>
 
-      <!-- Day selector & Summary -->
       <section class="neon-card rounded-2xl p-4">
         <div class="font-display text-xs tracking-widest text-pink-400 uppercase mb-3">Æfingar í viku</div>
         <div id="dayButtons" class="grid grid-cols-3 gap-2.5 mb-4"></div>
@@ -321,7 +233,6 @@
         </div>
       </section>
 
-      <!-- Start & Reset Buttons -->
       <button id="startWorkoutBtn" class="btn-primary w-full py-4 rounded-2xl font-display font-extrabold tracking-widest text-base uppercase text-white">
         Byrja æfingu
       </button>
@@ -330,7 +241,7 @@
       </button>
     </main>
 
-    <!-- ACTIVE WORKOUT VIEW (4/5 screen height, bottom 1/5 open for grid) -->
+    <!-- ACTIVE WORKOUT VIEW -->
     <main id="workoutView" class="hidden flex-col gap-3">
       <div class="flex items-center justify-between">
         <button id="backBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-pink-400/50 text-pink-200 bg-pink-500/10 active:scale-95 transition">
@@ -342,9 +253,7 @@
         </div>
       </div>
 
-      <!-- Phase Card (~4/5 screen height with controls) -->
       <section id="phaseCard" class="neon-card rounded-3xl min-h-[50vh] py-12 px-6 flex flex-col items-center justify-center text-center relative overflow-hidden border-2 border-yellow-400/70">
-        <!-- 50% Halfway Banner -->
         <div id="halfwayBanner" class="hidden absolute top-4 left-4 right-4 py-2 px-3 rounded-xl bg-gradient-to-r from-pink-600 via-purple-600 to-cyan-500 text-white font-display font-bold text-xs tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.6)] halfway-pulse">
           ⚡ HÁLFNAÐ! 50% búið
         </div>
@@ -362,7 +271,6 @@
         </div>
       </section>
 
-      <!-- Progress Bar -->
       <div class="w-full px-1">
         <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/15">
           <div id="progressBar" class="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 transition-all duration-300" style="width: 0%;"></div>
@@ -373,7 +281,6 @@
         </div>
       </div>
 
-      <!-- Controls -->
       <div class="grid grid-cols-3 gap-2.5 mt-1">
         <button id="prevPhaseBtn" class="py-3.5 rounded-2xl border border-cyan-400/40 bg-slate-900/70 text-cyan-200 font-display font-bold text-xs tracking-wider active:scale-95 transition">
           ◀ Fyrri
@@ -490,7 +397,8 @@
     // --- Elements ---
     const splashScreen = document.getElementById('splashScreen');
     const splashBar = document.getElementById('splashBar');
-    const synthGrid = document.getElementById('synthGrid');
+    const gridCanvas = document.getElementById('gridCanvas');
+    const splashGridCanvas = document.getElementById('splashGridCanvas');
     const setupView = document.getElementById('setupView');
     const workoutView = document.getElementById('workoutView');
     const weekButtons = document.getElementById('weekButtons');
@@ -513,6 +421,109 @@
     const completeModal = document.getElementById('completeModal');
     const completeMessage = document.getElementById('completeMessage');
     const resetModal = document.getElementById('resetModal');
+
+    // --- Canvas 3D Synthwave Grid (100% compatible, zero CSS 3D bugs, zero moire) ---
+    let gridOffset = 0;
+    let gridSpeed = 0.85; // walk/idle
+    let lastFrameTime = performance.now();
+    let splashHidden = false;
+
+    function resizeCanvas(c) {
+      if (!c) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = c.getBoundingClientRect();
+      c.width = Math.max(1, Math.floor(rect.width * dpr));
+      c.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    function resizeAllCanvases() {
+      resizeCanvas(gridCanvas);
+      resizeCanvas(splashGridCanvas);
+    }
+    window.addEventListener('resize', resizeAllCanvases);
+    resizeAllCanvases();
+
+    function drawSynthGrid(c, offset, lineWidthBase) {
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width;
+      const h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const horizonY = h * 0.08;
+      const gridH = h - horizonY;
+
+      // Vertical perspective rays (magenta/pink)
+      const numVert = 14;
+      ctx.lineWidth = lineWidthBase;
+      for (let i = -numVert; i <= numVert; i++) {
+        const grad = ctx.createLinearGradient(cx, horizonY, cx + (i / numVert) * w * 1.4, h);
+        grad.addColorStop(0, 'rgba(255, 42, 133, 0)');
+        grad.addColorStop(0.3, 'rgba(255, 42, 133, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 42, 133, 0.85)');
+        ctx.strokeStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(cx + i * (w * 0.015), horizonY);
+        ctx.lineTo(cx + i * (w * 0.14), h);
+        ctx.stroke();
+      }
+
+      // Horizontal perspective lines (cyan) with exponential spacing for smooth 3D depth
+      const numHoriz = 12;
+      for (let i = 0; i < numHoriz; i++) {
+        let t = ((i + offset) % numHoriz) / numHoriz; // 0..1
+        // Perspective curve (t^2.6 gives authentic 3D speed-up toward bottom)
+        const p = Math.pow(t, 2.6);
+        const y = horizonY + p * gridH;
+
+        // Fade out completely near horizon to prevent any flicker/moire
+        const alpha = Math.max(0, Math.min(0.9, (p - 0.04) * 1.15));
+        if (alpha <= 0.02) continue;
+
+        ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = lineWidthBase * (0.65 + p * 0.85);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Subtle horizon glow line
+      const hGrad = ctx.createLinearGradient(0, horizonY, w, horizonY);
+      hGrad.addColorStop(0, 'rgba(255, 42, 133, 0)');
+      hGrad.addColorStop(0.5, 'rgba(255, 42, 133, 0.65)');
+      hGrad.addColorStop(1, 'rgba(255, 42, 133, 0)');
+      ctx.strokeStyle = hGrad;
+      ctx.lineWidth = lineWidthBase * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(w, horizonY);
+      ctx.stroke();
+    }
+
+    function animateLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      gridOffset = (gridOffset + dt * gridSpeed) % 12;
+      const lw = Math.min(window.devicePixelRatio || 1, 2) * 1.8;
+
+      if (!splashHidden) {
+        drawSynthGrid(splashGridCanvas, gridOffset * 1.4, lw);
+      }
+      drawSynthGrid(gridCanvas, gridOffset, lw);
+
+      requestAnimationFrame(animateLoop);
+    }
+    requestAnimationFrame(animateLoop);
+
+    function setGridSpeed(mode) {
+      if (mode === 'pause') gridSpeed = 0;
+      else if (mode === 'run') gridSpeed = 3.2;
+      else gridSpeed = 0.85;
+    }
 
     // --- Helpers ---
     function fmt(sec) {
@@ -607,31 +618,6 @@
       if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 400]);
     }
 
-    // --- Smooth Grid Speed Control (Web Animations API with CSS fallback) ---
-    function setGridSpeed(mode) {
-      if (typeof synthGrid.getAnimations === 'function') {
-        const anims = synthGrid.getAnimations();
-        if (anims && anims.length > 0) {
-          const anim = anims[0];
-          if (mode === 'pause') {
-            anim.pause();
-            return;
-          }
-          if (anim.playState === 'paused') anim.play();
-          const targetRate = mode === 'run' ? 4.2 : 1.0;
-          if (typeof anim.updatePlaybackRate === 'function') {
-            anim.updatePlaybackRate(targetRate);
-          } else {
-            anim.playbackRate = targetRate;
-          }
-          return;
-        }
-      }
-      // Fallback
-      synthGrid.style.animationPlayState = mode === 'pause' ? 'paused' : 'running';
-      synthGrid.style.animationDuration = mode === 'run' ? '0.8s' : '3.2s';
-    }
-
     // --- UI Rendering ---
     function renderSetup() {
       const doneCount = Object.keys(completed).length;
@@ -704,7 +690,6 @@
       phaseTimer.textContent = fmt(phaseRemaining);
       nextPhaseInfo.textContent = nextP ? `Næst: ${nextP.label} (${fmt(nextP.dur)})` : 'Síðasta lotan!';
 
-      // Theme per phase
       phaseCard.className = 'neon-card rounded-3xl min-h-[50vh] py-12 px-6 flex flex-col items-center justify-center text-center relative overflow-hidden border-2';
       phaseTimer.className = 'font-display font-black tracking-wider text-white phase-timer-text';
 
@@ -725,7 +710,6 @@
         setGridSpeed(isPaused ? 'pause' : 'walk');
       }
 
-      // Check 50% halfway marker
       if (elapsed >= totalDur / 2 && !halfwayTriggered) {
         halfwayTriggered = true;
         playHalfwayAlert();
@@ -821,9 +805,7 @@
     });
 
     document.getElementById('prevPhaseBtn').addEventListener('click', () => {
-      if (phaseIndex > 0) {
-        phaseIndex--;
-      }
+      if (phaseIndex > 0) phaseIndex--;
       phaseRemaining = activePhases[phaseIndex].dur;
       updatePhaseUI();
     });
@@ -866,7 +848,6 @@
     });
 
     // --- Boot Splash (5.5s) ---
-    let splashHidden = false;
     function hideSplash() {
       if (splashHidden) return;
       splashHidden = true;
